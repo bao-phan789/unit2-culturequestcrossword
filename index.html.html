@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Culture Quest Crossword</title>
+<style>
+:root{--navy:#163047;--teal:#247b7b;--gold:#e0a94f;--bg:#f7f4ec;--line:#cbd5e1;--block:#24313d;--good:#dff4e8;--bad:#f8dddd}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--navy)}
+.app{max-width:1180px;margin:auto;padding:16px}.hero{background:var(--navy);color:#fff;border-radius:18px;padding:18px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hero h1{margin:0;font-size:clamp(1.6rem,4vw,2.5rem)}.hero p{margin:.35rem 0 0;color:#dce7ee}.hud{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#fff;color:var(--navy);padding:9px 13px;border-radius:999px;font-weight:700}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls input{flex:1;min-width:220px;padding:11px 13px;border:2px solid var(--line);border-radius:12px;font-size:16px}
+button{border:0;border-radius:12px;padding:10px 13px;min-height:44px;font-weight:700;cursor:pointer}.primary{background:var(--teal);color:#fff}.secondary{background:#e8eef2;color:var(--navy)}.warn{background:var(--gold);color:#222}.danger{background:#f0dede;color:#7f1d1d}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);gap:14px;align-items:start}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px}
+.gridwrap{overflow:auto}.grid{display:grid;gap:1px;background:var(--block);padding:1px;width:max-content;margin:auto}.sq{width:34px;height:34px;background:var(--block);position:relative}.sq.open{background:#fff}.sq.word{background:#edf7f6}.num{position:absolute;left:2px;top:1px;font-size:9px;font-weight:700;z-index:2}
+.cell{width:100%;height:100%;border:0;background:transparent;text-align:center;text-transform:uppercase;font-weight:800;font-size:18px;padding:7px 1px 1px;color:var(--navy)}.cell.correct{background:var(--good)}.cell.wrong{background:var(--bad)}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tab.active{background:var(--teal);color:#fff}.clues{display:grid;gap:7px;max-height:650px;overflow:auto}.clue{width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;color:var(--navy);padding:10px;border-radius:10px;line-height:1.35}.clue.active{border:2px solid var(--gold);background:#fff8e8}.clue strong{color:var(--teal)}
+.meter{height:12px;background:#e8eef2;border-radius:999px;overflow:hidden;margin:10px 0 4px}.meter>div{height:100%;width:0;background:var(--teal)}.small{font-size:.9rem;color:#64748b}.message{min-height:24px;margin-top:10px;font-weight:700}.rules{margin-top:12px;padding:12px;background:#eef6f5;border-left:5px solid var(--teal);border-radius:10px;line-height:1.4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.clues{max-height:none}} @media(max-width:560px){.app{padding:9px}.sq{width:29px;height:29px}.cell{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app" id="cq">
+<section class="hero"><div><h1>🌍 Culture Quest Crossword</h1><p>Unit 2: A Multicultural World · Grade 12 warm-up</p></div>
+<div class="hud"><div class="pill">⏱ <span id="timer">07:00</span></div><div class="pill">⭐ <span id="score">0</span>/20</div><div class="pill">✅ <span id="progress">0%</span></div></div></section>
+<div class="controls"><input id="team" placeholder="Team name (e.g., Team Mosaic)" aria-label="Team name"><button id="start" class="primary">Start / Pause</button><button id="check" class="secondary">Check</button><button id="hint" class="warn">Hint</button><button id="reset" class="danger">Reset</button></div>
+<div class="layout">
+<section class="panel"><div class="gridwrap"><div id="grid" class="grid"></div></div><div class="meter"><div id="bar"></div></div><div class="small">Click a clue or square. Press Space at an intersection to switch direction.</div><div id="msg" class="message" aria-live="polite"></div></section>
+<aside class="panel"><div class="tabs"><button id="atab" class="tab active">Across</button><button id="dtab" class="tab secondary">Down</button></div><div id="clues" class="clues"></div>
+<div class="rules"><strong>Game mode:</strong> 7 minutes. No dictionary for the first 5 minutes. Multiword answers go in without spaces or hyphens. Each completely correct word = 1 point.</div></aside>
+</div></div>
+<script>
+(()=>{
+const E=[
+["interculturalcompetence",0,0,"A","Ability to communicate appropriately across cultural differences."],
+["culturalappropriation",-1,6,"D","Using another culture's elements without enough context, respect or consent."],
+["mutualunderstanding",16,4,"A","Shared knowledge and respect developed between people."],
+["languagebarrier",0,12,"D","A communication difficulty caused by not sharing a language."],
+["multicultural",0,15,"D","Describing a community that includes several cultures."],
+["acculturation",4,18,"D","Long-term adaptation resulting from sustained contact with another culture."],
+["codeswitching",5,21,"D","Changing language or style to suit a social context."],
+["ethnocentrism",19,3,"A","Judging other cultures by the standards of your own."],
+["assimilation",5,-1,"A","Absorption into a dominant culture, often with reduced difference."],
+["cultureshock",-10,21,"D","Disorientation you may feel in a very unfamiliar culture."],
+["perspective",-7,2,"D","A particular way of seeing or interpreting an issue."],
+["stereotype",-4,2,"A","An oversimplified, fixed belief about a group."],
+["socialnorm",5,1,"D","An expected behaviour treated as standard by a group."],
+["diversity",-6,0,"D","The presence of varied identities, practices or viewpoints."],
+["etiquette",3,2,"A","Accepted polite behaviour in a particular setting."],
+["identity",-6,18,"D","The qualities and affiliations through which people understand who they are."],
+["heritage",-11,4,"D","Traditions, knowledge and artefacts passed down through generations."],
+["empathy",15,4,"D","Ability to understand another person's feelings or viewpoint."],
+["cuisine",8,-3,"A","A recognised regional or national style of cooking."],
+["adapt",-6,4,"A","Change your behaviour to suit a new cultural setting."]];
+const minR=Math.min(...E.map(e=>e[1])),minC=Math.min(...E.map(e=>e[2]));
+const entries=E.map(([w,r,c,d,clue])=>({word:w.toUpperCase(),r:r-minR,c:c-minC,dir:d,clue,cells:[]}));
+const cells=new Map();
+entries.forEach((e,idx)=>[...e.word].forEach((ch,i)=>{const r=e.r+(e.dir==="D"?i:0),c=e.c+(e.dir==="A"?i:0),k=`${r},${c}`;if(!cells.has(k))cells.set(k,{r,c,ch,entries:[]});cells.get(k).entries.push(idx);e.cells.push(k)}));
+const rows=Math.max(...[...cells.values()].map(x=>x.r))+1,cols=Math.max(...[...cells.values()].map(x=>x.c))+1;
+const starts=[...new Set(entries.map(e=>`${e.r},${e.c}`))].map(k=>k.split(",").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+const nums=new Map(starts.map((p,i)=>[`${p[0]},${p[1]}`,i+1]));entries.forEach(e=>e.number=nums.get(`${e.r},${e.c}`));
+const $=s=>document.querySelector("#cq "+s),grid=$("#grid"),clues=$("#clues"),inputs=new Map();
+let activeDir="A",activeEntry=entries.findIndex(e=>e.dir==="A"),seconds=420,running=false,timerId=null;
+grid.style.gridTemplateColumns=`repeat(${cols},34px)`;
+for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=`${r},${c}`,sq=document.createElement("div");sq.className="sq";if(cells.has(k)){sq.classList.add("open");if(nums.has(k)){const n=document.createElement("span");n.className="num";n.textContent=nums.get(k);sq.appendChild(n)}const inp=document.createElement("input");inp.className="cell";inp.maxLength=1;inp.autocomplete="off";inp.spellcheck=false;inp.dataset.key=k;inp.setAttribute("aria-label",`Crossword square row ${r+1}, column ${c+1}`);sq.appendChild(inp);inputs.set(k,inp);inp.addEventListener("focus",()=>selectCell(k));inp.addEventListener("input",ev=>{ev.target.value=(ev.target.value.match(/[A-Za-z]/)?.[0]||"").toUpperCase();ev.target.classList.remove("correct","wrong");if(ev.target.value)move(k,1);update()});inp.addEventListener("keydown",ev=>key(ev,k))}grid.appendChild(sq)}
+function renderClues(){clues.innerHTML="";entries.map((e,i)=>({...e,index:i})).filter(e=>e.dir===activeDir).sort((a,b)=>a.number-b.number).forEach(e=>{const b=document.createElement("button");b.className="clue"+(e.index===activeEntry?" active":"");b.innerHTML=`<strong>${e.number}.</strong> ${e.clue}`;b.addEventListener("click",()=>{activeEntry=e.index;activeDir=e.dir;select();focusWord(e.index)});clues.appendChild(b)});$("#atab").className="tab "+(activeDir==="A"?"active":"secondary");$("#dtab").className="tab "+(activeDir==="D"?"active":"secondary")}
+function selectCell(k){const opts=cells.get(k).entries;let pick=opts.find(i=>entries[i].dir===activeDir);if(pick===undefined)pick=opts[0];activeEntry=pick;activeDir=entries[pick].dir;select()}
+function select(){document.querySelectorAll("#cq .sq").forEach(s=>s.classList.remove("word"));entries[activeEntry].cells.forEach(k=>inputs.get(k)?.parentElement.classList.add("word"));renderClues()}
+function focusWord(i){const e=entries[i],k=e.cells.find(x=>!inputs.get(x).value)||e.cells[0];inputs.get(k)?.focus()}
+function move(k,d){const e=entries[activeEntry],p=e.cells.indexOf(k),n=e.cells[p+d];if(n)inputs.get(n).focus()}
+function key(ev,k){if(ev.key==="Backspace"&&!ev.target.value){ev.preventDefault();move(k,-1)}else if(ev.key===" "){ev.preventDefault();const opts=cells.get(k).entries;if(opts.length>1){const other=opts.find(i=>i!==activeEntry);if(other!==undefined){activeEntry=other;activeDir=entries[other].dir;select()}}}}
+function wordOK(e){return e.cells.every((k,i)=>inputs.get(k).value===e.word[i])}
+function update(){const filled=[...inputs.values()].filter(i=>i.value).length,p=Math.round(filled/inputs.size*100);$("#progress").textContent=p+"%";$("#bar").style.width=p+"%";$("#score").textContent=entries.filter(wordOK).length;if(entries.every(wordOK)){stop();$("#msg").textContent=`🎉 ${$("#team").value.trim()||"Team"}, puzzle complete — 20/20!`}}
+function check(){let wrong=0;cells.forEach((cell,k)=>{const i=inputs.get(k);i.classList.remove("correct","wrong");if(!i.value)return;if(i.value===cell.ch)i.classList.add("correct");else{i.classList.add("wrong");wrong++}});update();$("#msg").textContent=wrong?`${wrong} letter${wrong===1?"":"s"} need another look.`:"All filled letters are correct so far!"}
+function hint(){const e=entries[activeEntry],cand=e.cells.filter((k,i)=>inputs.get(k).value!==e.word[i]);if(!cand.length){$("#msg").textContent="This word is already correct.";return}const k=cand[Math.floor(Math.random()*cand.length)],p=e.cells.indexOf(k);inputs.get(k).value=e.word[p];inputs.get(k).classList.add("correct");update();$("#msg").textContent=`💡 Hint used on ${e.number} ${e.dir==="A"?"Across":"Down"}.`}
+function fmt(s){return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`} function tick(){seconds--;$("#timer").textContent=fmt(Math.max(0,seconds));if(seconds<=0){stop();check();$("#msg").textContent="⏰ Time! Count your fully correct words."}}
+function stop(){running=false;if(timerId){clearInterval(timerId);timerId=null}} function toggle(){running=!running;if(running){if(seconds<=0)seconds=420;timerId=setInterval(tick,1000);$("#msg").textContent="Game on — good luck!"}else{stop();$("#msg").textContent="Timer paused."}}
+function reset(){stop();seconds=420;$("#timer").textContent="07:00";inputs.forEach(i=>{i.value="";i.classList.remove("correct","wrong")});$("#msg").textContent="";activeDir="A";activeEntry=entries.findIndex(e=>e.dir==="A");update();select()}
+$("#start").addEventListener("click",toggle);$("#check").addEventListener("click",check);$("#hint").addEventListener("click",hint);$("#reset").addEventListener("click",reset);
+$("#atab").addEventListener("click",()=>{activeDir="A";if(entries[activeEntry].dir!=="A")activeEntry=entries.findIndex(e=>e.dir==="A");select()});$("#dtab").addEventListener("click",()=>{activeDir="D";if(entries[activeEntry].dir!=="D")activeEntry=entries.findIndex(e=>e.dir==="D");select()});
+renderClues();update();select();
+})();
+</script>
+</body>
+</html>
